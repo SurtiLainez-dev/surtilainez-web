@@ -1,0 +1,30 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+:root {
+    --lainez-blue: #304fa3;
+    --lainez-orange: #e87500;
+    --lainez-navy: #111827;
+    --lainez-background: #f7f8fa;
+    --lainez-white: #ffffff;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+html, body {
+    margin: 0;
+    background: var(--lainez-white);
+    color: var(--lainez-navy);
+}
+
+body {
+    min-width: 320px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+button, a {
+    -webkit-tap-highlight-color: transparent;
+}
