@@ -1,13 +1,6 @@
-<template>
-
-</template>
-
-<script>
-export default {
-  name: "[slug]"
-}
+<script setup lang="ts">
+const route = useRoute()
+await navigateTo({ path: '/articulo/' + encodeURIComponent(String(route.params.slug)), query: route.query }, { redirectCode: 301 })
 </script>
 
-<style scoped>
-
-</style>
+<template><div /></template>

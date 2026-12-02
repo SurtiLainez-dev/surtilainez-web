@@ -38,7 +38,7 @@ const cerrar = ()=>abierto.value = false
     >
       <div
           v-if="abierto"
-          class="absolute left-0 top-[calc(100%+12px)] z-50 w-[900px] max-w-[calc(100vw-40px)] overflow-hidden rounded-2xl border border-gray-200 bg-white p-7 shadow-2xl"
+          class="absolute left-0 top-[calc(100%+12px)] z-50 max-h-[65vh] w-[750px] max-w-[75vw] overflow-auto rounded-2xl border border-gray-200 bg-white p-7 shadow-2xl"
       >
         <div class="mb-6 flex items-center justify-between">
           <div>
@@ -47,7 +47,7 @@ const cerrar = ()=>abierto.value = false
           </div>
 
           <NuxtLink
-              to="/catalogo"
+              to="/categorias"
               class="flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-gray-950"
               @click="cerrar"
           >
@@ -68,7 +68,7 @@ const cerrar = ()=>abierto.value = false
         <div v-else class="grid grid-cols-3 gap-x-10 gap-y-8">
           <div v-for="category in store.categories" :key="category.id">
             <NuxtLink
-                :to="`/catalogo/${category.codigo}`"
+                :to="`/categorias/${category.codigo}`"
                 class="group flex items-center gap-3 font-semibold text-gray-950"
                 @click="cerrar"
             >
@@ -85,7 +85,7 @@ const cerrar = ()=>abierto.value = false
               <NuxtLink
                   v-for="sub in category.subcategorias"
                   :key="sub.id"
-                  :to="`/catalogo/${category.codigo}/${sub.codigo}`"
+                  :to="`/categorias/${category.codigo}/${sub.codigo}`"
                   class="block text-sm text-gray-500 transition hover:translate-x-1 hover:text-blue-700"
                   @click="cerrar"
               >

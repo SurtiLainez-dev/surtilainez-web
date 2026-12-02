@@ -5,12 +5,15 @@ export default defineNuxtConfig({
   modules: ['@nuxt/ui', '@pinia/nuxt', '@nuxt/image'],
   css: ['~/assets/css/main.css'],
   runtimeConfig: {
+    nestApiUrl: 'http://127.0.0.1:3100/api',
     lainezApiUrl:
         process.env.NUXT_PUBLIC_API_BASE ||
         'https://grupolainez.com/api/web/v1',
     lainezApiKey: process.env.NUXT_LAINEZ_API_KEY,
     public: {
-      siteUrl: 'https://surtilainez.com'
+      recaptchaSiteKey: '6LfcqV8qAAAAAPnbyRWh1qR-MYmOeNc7U_3QR0rq',
+      siteUrl: 'https://surtilainez.com',
+      googleMapsEmbedKey: ''
     }
   },
   components: [
