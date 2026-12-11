@@ -5,8 +5,9 @@ export default defineEventHandler(async (event) => {
   const ubicacion = (event.method === 'GET' && /^dir-token\/[A-Za-z0-9]{30}$/.test(path))
     || (event.method === 'POST' && /^dir-token\/[A-Za-z0-9]{30}\/capturar$/.test(path))
   const deposito = path === 'depositos-whatsapp' && (event.method === 'GET' || event.method === 'POST')
-  if (!recibo && !garantia && !ubicacion && !deposito) throw createError({ statusCode: 404 })
-  if (ubicacion || deposito) setResponseHeader(event, 'Cache-Control', 'no-store')
+  const traspaso = event.method === 'POST' && /^traspasos\/(acceso|elegir|detalle)$/.test(path)
+  if (!recibo && !garantia && !ubicacion && !deposito && !traspaso) throw createError({ statusCode: 404 })
+  if (ubicacion || deposito || traspaso) setResponseHeader(event, 'Cache-Control', 'no-store')
 
   const config = useRuntimeConfig(event)
   const headers = new Headers()
