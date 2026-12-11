@@ -4,7 +4,9 @@ useHead({ meta: [{ name: 'referrer', content: 'no-referrer' }] })
 
 type Moto = { serie: string; modelo: string | null; color: string | null; chasis: string | null }
 const documento = ref('')
+const chasis = ref('')
 const recibo = ref('')
+const usarRecibo = ref(false)
 const acceso = ref('')
 const motos = ref<Moto[]>([])
 const seleccion = ref('')
@@ -17,6 +19,13 @@ async function consultar() {
   error.value = ''
   try {
     if (!acceso.value) {
+      if (!usarRecibo.value) {
+        const { enlace } = await $fetch<{ enlace: string }>('/api/web/traspasos/acceso', {
+          method: 'POST', body: { documento: documento.value, chasis: chasis.value },
+        })
+        await navigateTo(enlace)
+        return
+      }
       const datos = await $fetch<{ acceso: string; motos: Moto[] }>('/api/web/traspasos/acceso', {
         method: 'POST', body: { documento: documento.value, recibo: recibo.value },
       })
@@ -31,10 +40,10 @@ async function consultar() {
       await navigateTo(enlace)
     }
   } catch (causa) {
-    const codigo = (causa as { statusCode?: number; data?: { statusCode?: number } }).data?.statusCode
-      ?? (causa as { statusCode?: number }).statusCode
-    error.value = codigo === 404 ? 'Todavía no hay un traspaso iniciado para esta motocicleta.'
-      : codigo === 403 ? 'No pudimos verificar el acceso. Revisa el documento y el código del recibo, o vuelve a iniciar la consulta.'
+    const respuesta = causa as { statusCode?: number; data?: { statusCode?: number; message?: string } }
+    const codigo = respuesta.data?.statusCode ?? respuesta.statusCode
+    error.value = codigo === 404 ? respuesta.data?.message || 'No encontramos un traspaso con esos datos.'
+      : codigo === 403 ? respuesta.data?.message || 'Revisa los datos o vuelve a iniciar la consulta.'
         : 'No pudimos completar la consulta. Inténtalo nuevamente.'
   } finally {
     ocupado.value = false
@@ -44,6 +53,8 @@ async function consultar() {
 function reiniciar() {
   acceso.value = ''
   documento.value = ''
+  chasis.value = ''
+  recibo.value = ''
   seleccion.value = ''
   motos.value = []
   error.value = ''
@@ -60,7 +71,7 @@ function reiniciar() {
         <header class="rounded-3xl bg-[#123755] px-6 py-8 text-white sm:px-9">
           <UIcon name="i-lucide-route" class="mb-3 size-8 text-sky-200" />
           <h1 class="text-3xl font-bold sm:text-4xl">Consulta tu traspaso</h1>
-          <p class="mt-2 max-w-xl text-sm text-sky-100 sm:text-base">Elige tu motocicleta para revisar en qué etapa está el trámite.</p>
+          <p class="mt-2 max-w-xl text-sm text-sky-100 sm:text-base">Ingresa tu documento y chasis para revisar en qué etapa está el trámite.</p>
         </header>
         <form class="space-y-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8" @submit.prevent="consultar">
           <template v-if="!acceso">
@@ -69,12 +80,20 @@ function reiniciar() {
               <input v-model.trim="documento" inputmode="numeric" maxlength="20" required
                 class="w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="Identidad de 13 dígitos o RTN de 14">
             </label>
-            <label class="block space-y-2">
+            <label v-if="!usarRecibo" class="block space-y-2">
+              <span class="block font-semibold">Número de chasis</span>
+              <input v-model.trim="chasis" maxlength="45" required autocomplete="off" spellcheck="false"
+                class="w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="Como aparece en los documentos de tu motocicleta">
+            </label>
+            <label v-else class="block space-y-2">
               <span class="block font-semibold">Código de verificación del recibo</span>
               <input v-model.trim="recibo" maxlength="160" required autocomplete="off" spellcheck="false"
                 class="w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="Código de 15 caracteres o enlace del QR">
             </label>
-            <p class="text-sm text-slate-600">También puedes obtener el enlace por WhatsApp. Elige la opción <strong>6. Consultar el estado de un traspaso</strong> desde tu número registrado.</p>
+            <button type="button" :disabled="ocupado" class="text-left text-sm font-semibold text-sky-800 underline"
+              @click="usarRecibo = !usarRecibo; error = ''">
+              {{ usarRecibo ? 'Consultar con el número de chasis' : 'Usar el QR de un recibo para ver mis motocicletas' }}
+            </button>
           </template>
           <fieldset v-else class="space-y-3">
             <legend class="mb-3 text-lg font-semibold">Selecciona una motocicleta</legend>
@@ -93,7 +112,7 @@ function reiniciar() {
           <div class="flex flex-wrap gap-3">
             <button type="submit" :disabled="ocupado || (!!acceso && !seleccion)"
               class="rounded-xl bg-[#075787] px-5 py-3 font-semibold text-white disabled:opacity-50">
-              {{ ocupado ? 'Consultando…' : acceso ? 'Consultar traspaso' : 'Ver mis motocicletas' }}
+              {{ ocupado ? 'Consultando…' : usarRecibo && !acceso ? 'Ver mis motocicletas' : 'Consultar traspaso' }}
             </button>
             <button v-if="acceso" type="button" :disabled="ocupado" class="px-4 py-3 font-semibold text-sky-800" @click="reiniciar">Iniciar otra consulta</button>
           </div>
